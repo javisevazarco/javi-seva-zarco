@@ -1,0 +1,5 @@
+# Fitxers que NO es pugen a GitHub
+.DS_Store
+._*
+*.mov
+INSTRUCCIONS-MATERIAL.txt
