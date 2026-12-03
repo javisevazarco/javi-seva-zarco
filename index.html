@@ -180,7 +180,7 @@ button{font-family:inherit}
 .pbox iframe,.pbox video{position:absolute;inset:0;width:100%;height:100%;border:0}
 .pph{position:absolute;inset:0;display:grid;place-items:center;padding:1rem;text-align:center;color:#777;font:400 13px/1.4 var(--sans)}
 
-@media (max-width:900px){.gal,.cam{width:90vw}.pbox{width:94vw}.camlist{position:static;height:34vh;margin:0 0 1.2rem;text-align:left}.camtrack{align-items:flex-start}.camlist button{text-align:left;justify-content:flex-start}.caminfo{position:static;margin:1rem 0 0;width:auto;min-height:7em}.about{width:88vw}}
+@media (max-width:900px){.cam.on{display:flex;flex-direction:column}.camvid{order:0}.caminfo{order:1}.camlist{order:2}.gal,.cam{width:90vw}.pbox{width:94vw}.camlist{position:static;height:34vh;margin:0 0 1.2rem;text-align:left}.camtrack{align-items:flex-start}.camlist button{text-align:left;justify-content:flex-start}.caminfo{position:static;margin:1rem 0 0;width:auto;min-height:7em}.about{width:88vw}}
 @media (max-width:700px){
   .ptext{right:5vw;width:auto;top:9vh;max-height:60vh;overflow:auto}
   .ptitle{gap:3vw;flex-wrap:wrap}
@@ -200,9 +200,27 @@ button{font-family:inherit}
   .tw.act .tcap{opacity:1}
   .tw.act .tile{filter:grayscale(0)}
   .cap{display:none}
-  .plus{z-index:7}
-  .menu{z-index:7;right:6vw;top:calc(6.1svh + 1.8em)}
-  .menu button{font-size:14px;padding:.8em 0}
+  .cam{width:88vw}
+  .cam.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:5vw;row-gap:.9rem}
+  .camvid{grid-column:1/-1}
+  .camlist{grid-column:1;grid-row:2;height:32svh;height:32dvh;margin:0}
+  .caminfo{grid-column:2;grid-row:2;margin:0;min-height:0;font-size:10px;line-height:1.3}
+  .caminfo{pointer-events:auto;text-align:right}
+  .caminfo dl{align-items:flex-end}
+  .caminfo .cplay{display:block;margin:.9em 0 0 auto;padding:.7em 0 .7em 1.4em;background:none;border:0;color:var(--gold);cursor:pointer;line-height:0;transition:color .25s}
+  .caminfo .cplay:hover,.caminfo .cplay:focus-visible{color:var(--soft)}
+  .caminfo .cplay svg{display:block;width:11px;height:11px}
+  .caminfo dl{gap:.5em}
+  .caminfo .kind{margin:0 0 .7em}
+  .main.camon:not(.mopen){padding-top:13.5vh}
+  .camlist button{font-size:12px}
+  .plus{position:fixed;top:6.1vh;top:6.1dvh;z-index:7;transition:color .35s,opacity .35s}
+  :root:not(.onmain) .plus{opacity:0;pointer-events:none}
+  .menu{position:fixed;z-index:7;right:6vw;top:calc(6.1dvh + 1.8em)}
+  .menu button{position:relative;font-size:12px;padding:.5em 0}
+  .menu::before{content:"";position:absolute;inset:-1.4em -2.2em -1.2em -3em;background:radial-gradient(closest-side,var(--bg) 62%,transparent);z-index:-1;pointer-events:none}
+  body::after{content:"";position:fixed;left:0;right:0;top:0;height:calc(6.1dvh + 3.2em);background:linear-gradient(var(--bg) 52%,transparent);z-index:4;pointer-events:none;opacity:0;transition:opacity .35s}
+  :root.onmain body::after{opacity:1}
 }
 .plus{z-index:7}.menu{z-index:7}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.name,.plus,.menu,.menu button,.tile,.cap,.proj,.player,.ibtn,.pslide,.ctl,.ctl button,.lyr,html,body{transition:none}.view.on,.pbody.open,.pbody.open.closing{animation:none}}
@@ -428,7 +446,7 @@ function placeName(){
   nameBtn.style.width = nameRowW + 'px';
   nameBtn.style.height = lh + 'px';
   var a = .94 * H - lh, b = .061 * H - lh / 2;
-  nameBtn.style.top = (y <= H ? a + (b - a) * p : b - (y - H)) + 'px';
+  nameBtn.style.top = (y <= H ? a + (b - a) * p : (window.matchMedia('(max-width: 560px)').matches ? b : b - (y - H))) + 'px';
   nameBtn.setAttribute('aria-label', p < .5 ? T().toMain : T().toCover);
   nameBtn.style.transform = 'scale(' + (1 + .3 * (1 - p)).toFixed(3) + ')';
   root.classList.toggle('onmain', p >= .5);
@@ -782,6 +800,7 @@ var VIEWS = {dop:$('v-dop'), cam:$('v-cam'), about:$('v-about')};
 function setView(v){
   if (!VIEWS[v]) return;
   for (var k in VIEWS) VIEWS[k].classList.toggle('on', k === v);
+  main.classList.toggle('camon', v === 'cam');
   var mb = menu.querySelectorAll('button');
   for (var i = 0; i < mb.length; i++) {
     if (mb[i].dataset.v === v) mb[i].setAttribute('aria-current','page'); else mb[i].removeAttribute('aria-current');
@@ -902,18 +921,28 @@ var CAMI = {
 };
 var caminfo = $('caminfo');
 function renderCamInfo(i){
-  if (i < 0 || !CAM[i] || !CAM_INFO[CAM[i].t]) { caminfo.classList.remove('in'); return; }
-  var d = CAM_INFO[CAM[i].t], L = CAMI.lab[LANG], dl = document.createElement('dl');
-  ['pr','di','dp'].forEach(function(k){
-    if (!d[k]) return;
-    var dt = document.createElement('dt'), dd = document.createElement('dd');
-    dt.textContent = L[k]; dd.textContent = d[k];
-    var w = document.createElement('div'); w.appendChild(dt); w.appendChild(dd); dl.appendChild(w);
-  });
-  var kind = [CAMI.r[d.r] && CAMI.r[d.r][LANG], CAMI.t[d.t] && CAMI.t[d.t][LANG]].filter(Boolean).join(' / ');
+  var c = CAM[i], d = (i >= 0 && c) ? CAM_INFO[c.t] : null, play = !!(camTouchMode && c && c.embed);
+  if (!d && !play) { caminfo.classList.remove('in'); return; }
   caminfo.textContent = '';
-  if (kind) { var kp = document.createElement('p'); kp.className = 'kind'; kp.textContent = kind; caminfo.appendChild(kp); }
-  caminfo.appendChild(dl); caminfo.classList.add('in');
+  if (d) {
+    var L = CAMI.lab[LANG], dl = document.createElement('dl');
+    ['pr','di','dp'].forEach(function(k){
+      if (!d[k]) return;
+      var dt = document.createElement('dt'), dd = document.createElement('dd');
+      dt.textContent = L[k]; dd.textContent = d[k];
+      var w = document.createElement('div'); w.appendChild(dt); w.appendChild(dd); dl.appendChild(w);
+    });
+    var kind = [CAMI.r[d.r] && CAMI.r[d.r][LANG], CAMI.t[d.t] && CAMI.t[d.t][LANG]].filter(Boolean).join(' / ');
+    if (kind) { var kp = document.createElement('p'); kp.className = 'kind'; kp.textContent = kind; caminfo.appendChild(kp); }
+    caminfo.appendChild(dl);
+  }
+  if (play) {
+    var pb = document.createElement('button'); pb.type = 'button'; pb.className = 'cplay'; pb.setAttribute('aria-label', 'play');
+    pb.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 1.2 10.5 6 2.5 10.8z" fill="currentColor"/></svg>';
+    pb.addEventListener('click', function(){ openPlayerFor(c.t, c.embed); });
+    caminfo.appendChild(pb);
+  }
+  caminfo.classList.add('in');
 }
 var camReel = null;
 function showCam(i){
@@ -933,16 +962,16 @@ function showCam(i){
   setTimeout(function(){ Array.prototype.slice.call(camvid.children).forEach(function(c){ if (c !== camReel && c !== l && c.parentNode) camvid.removeChild(c); }); }, 340);
 }
 /* Lista tipo créditos: se desplaza sola en bucle; al entrar con el cursor se detiene y se puede hacer scroll */
+var camTouchMode = window.matchMedia('(hover: none)').matches && window.matchMedia('(max-width: 900px)').matches;
 var camtrack = $('camtrack'), camPos = 0, camHalf = 0, camMax = 0, camSpeed = 0, camRows = 15, camPaused = false, camTouch = null, camLast = 0;
 [0, 1].forEach(function(copy){
   CAM.forEach(function(c, k){
     var b = document.createElement('button');
     b.type = 'button'; b.textContent = c.t;
     if (copy) { b.tabIndex = -1; b.setAttribute('aria-hidden','true'); }
-    b.addEventListener('mouseenter', function(){ showCam(k); });
-    b.addEventListener('focus', function(){ showCam(k); });
+    if (!camTouchMode) { b.addEventListener('mouseenter', function(){ showCam(k); }); b.addEventListener('focus', function(){ showCam(k); }); }
     if (!c.embed) b.classList.add('nolink');
-    b.addEventListener('click', function(){ if (c.embed) openPlayerFor(c.t, c.embed); });
+    b.addEventListener('click', function(){ if (camTouchMode) showCam(k); else if (c.embed) openPlayerFor(c.t, c.embed); });
     camtrack.appendChild(b);
     (camBtns[k] = camBtns[k] || []).push(b);
   });
@@ -955,7 +984,7 @@ function camMove(d){
 function camLayout(){
   var h = camlist.clientHeight;
   if (!h) return;
-  camRows = window.matchMedia('(max-width:900px)').matches ? 8 : 15;
+  camRows = window.matchMedia('(max-width:900px)').matches ? 7 : 15;
   var ih = h / camRows;
   camlist.style.setProperty('--ih', ih + 'px');
   camHalf = ih * CAM.length; camSpeed = ih * .45;
@@ -968,10 +997,12 @@ function camTick(t){
 }
 requestAnimationFrame(camTick);
 window.addEventListener('resize', camLayout);
+if (!camTouchMode) {
 camlist.addEventListener('mouseenter', function(){ camPaused = true; });
 camlist.addEventListener('mouseleave', function(){ camPaused = false; showCam(-1); });
 camlist.addEventListener('focusin', function(){ camPaused = true; });
 camlist.addEventListener('focusout', function(e){ if (!camlist.contains(e.relatedTarget)) { camPaused = false; showCam(-1); } });
+}
 camlist.addEventListener('wheel', function(e){ e.preventDefault(); camMove(e.deltaY * (e.deltaMode === 1 ? 16 : 1)); }, {passive:false});
 camlist.addEventListener('touchstart', function(e){ camPaused = true; camTouch = e.touches[0].clientY; }, {passive:true});
 camlist.addEventListener('touchmove', function(e){ if (camTouch === null) return; var y = e.touches[0].clientY; camMove(camTouch - y); camTouch = y; }, {passive:true});
