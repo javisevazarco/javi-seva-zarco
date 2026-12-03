@@ -219,7 +219,7 @@ button{font-family:inherit}
   .menu{position:fixed;z-index:7;right:6vw;top:calc(6.1dvh + 1.8em)}
   .menu button{position:relative;font-size:12px;padding:.5em 0}
   .menu::before{content:"";position:absolute;inset:-1.4em -2.2em -1.2em -3em;background:radial-gradient(closest-side,var(--bg) 62%,transparent);z-index:-1;pointer-events:none}
-  body::after{content:"";position:fixed;left:0;right:0;top:0;height:calc(6.1dvh + 3.2em);background:linear-gradient(var(--bg) 52%,transparent);z-index:4;pointer-events:none;opacity:0;transition:opacity .35s}
+  body::after{content:"";position:fixed;left:0;right:0;top:0;height:calc(6.1dvh + 7em);background:linear-gradient(to bottom,var(--bg) 0,var(--bg) 40%,color-mix(in srgb,var(--bg) 80%,transparent) 55%,color-mix(in srgb,var(--bg) 50%,transparent) 70%,color-mix(in srgb,var(--bg) 20%,transparent) 85%,transparent 100%);z-index:4;pointer-events:none;opacity:0;transition:opacity .35s}
   :root.onmain body::after{opacity:1}
 }
 .plus{z-index:7}.menu{z-index:7}
@@ -364,7 +364,6 @@ if (REEL) {
   rv.setAttribute('aria-hidden','true');
   cover.appendChild(rv); rv.play().catch(function(){});
   cover.classList.add('vid');
-  rv.addEventListener('error', function(){ cover.classList.remove('vid'); });
   var shown = false, target = 0, disp = 0, done = false, nws = Array.prototype.slice.call(document.querySelectorAll('#name .w'));
   document.documentElement.classList.add('ldon');
   function paint(){
@@ -389,7 +388,7 @@ if (REEL) {
   }
   requestAnimationFrame(tick); paint();
   rv.addEventListener('playing', function(){ done = true; target = 100; });
-  setTimeout(function(){ if (!shown) { done = true; target = 100; } }, 7000);
+  setTimeout(function(){ if (!shown) { done = true; target = 100; } }, 12000);
 } else { cover.classList.remove('loading'); }
 /* Negativo en cuadrado alrededor del ratón sobre la portada */
 (function(){
