@@ -40,8 +40,8 @@ button{font-family:inherit}
 
 /* Pantalla principal */
 .main{position:relative;min-height:100vh;min-height:100svh;scroll-snap-align:start;padding:12vh 0;display:flex;align-items:center;justify-content:center}
-.plus{position:absolute;top:6.1vh;top:6.1svh;transform:translateY(-50%);right:max(4px,calc(3.23vw - 1em));width:2em;height:2em;padding:0;background:none;border:0;cursor:pointer;
-  color:var(--gold);font:400 clamp(16px,1.3vw,24px)/2em var(--sans);text-align:center;transition:color .35s}
+.plus{position:absolute;top:6.1vh;top:6.1svh;transform:translateY(-50%);right:2.6vw;width:2em;height:2em;padding:0;background:none;border:0;cursor:pointer;
+  color:var(--gold);font:400 clamp(16px,1.3vw,24px)/2em var(--sans);text-align:right;transition:color .35s}
 .plus:hover,.plus:focus-visible{color:var(--soft)}
 .plus.isx{font-size:clamp(11px,.85vw,15px);opacity:.6;transition:color .35s,opacity .35s}
 .plus.isx:hover,.plus.isx:focus-visible{opacity:1}
@@ -188,8 +188,7 @@ button{font-family:inherit}
   .pcols{grid-template-columns:1fr;font-size:10.5px;gap:1.2rem}
 }
 @media (max-width:560px){
-  .main{padding-top:14vh;padding-bottom:14vh;align-items:flex-start;transition:padding-top .35s ease}
-  .main.mopen{padding-top:230px}
+  .main{padding-top:14vh;padding-bottom:14vh;align-items:flex-start}
   .gal{width:66vw}
   .grid{grid-template-columns:1fr;gap:6px}
   .tw{display:block}
@@ -217,10 +216,16 @@ button{font-family:inherit}
   .plus{position:fixed;top:6.1vh;top:6.1dvh;z-index:7;transition:color .35s,opacity .35s}
   :root:not(.onmain) .plus{opacity:0;pointer-events:none}
   .menu{position:fixed;z-index:7;right:6vw;top:calc(6.1dvh + 1.8em)}
-  .menu button{position:relative;font-size:12px;padding:.5em 0}
-  .menu::before{content:"";position:absolute;inset:-1.4em -2.2em -1.2em -3em;background:radial-gradient(closest-side,var(--bg) 62%,transparent);z-index:-1;pointer-events:none}
-  body::after{content:"";position:fixed;left:0;right:0;top:0;height:calc(6.1dvh + 7em);background:linear-gradient(to bottom,var(--bg) 0,var(--bg) 40%,color-mix(in srgb,var(--bg) 80%,transparent) 55%,color-mix(in srgb,var(--bg) 50%,transparent) 70%,color-mix(in srgb,var(--bg) 20%,transparent) 85%,transparent 100%);z-index:4;pointer-events:none;opacity:0;transition:opacity .35s}
+  .menu button{position:relative;font-size:12px;padding:.5em 0;color:#fff}
+  .menu button:hover,.menu button:focus-visible{color:#fff}
+  .menu button[aria-current="page"]{color:#fff}
+  .menu,.plus,:root.onmain .name{mix-blend-mode:difference}
+  body::after{content:"";position:fixed;left:0;right:0;top:0;height:calc(6.1dvh + 8em);background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 90%,transparent) 0,color-mix(in srgb,var(--bg) 78%,transparent) 30%,color-mix(in srgb,var(--bg) 52%,transparent) 58%,color-mix(in srgb,var(--bg) 22%,transparent) 82%,transparent 100%);z-index:4;pointer-events:none;opacity:0;transition:opacity .35s,height .4s ease}
+  :root.mnu body::after{height:calc(6.1dvh + 15em)}
+  .themebtn{right:calc(6vw - 12px)}
+  .plus{right:6vw;text-align:right}
   :root.onmain body::after{opacity:1}
+  .plus,:root.onmain .name,:root.onmain .name:hover,:root.onmain .name:focus-visible,:root.onmain .name.clicked{color:#fff}
 }
 .plus{z-index:7}.menu{z-index:7}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.name,.plus,.menu,.menu button,.tile,.cap,.proj,.player,.ibtn,.pslide,.ctl,.ctl button,.lyr,html,body{transition:none}.view.on,.pbody.open,.pbody.open.closing{animation:none}}
@@ -469,6 +474,7 @@ var plus = $('plus'), menu = $('menu');
 function setMenu(open){
   menu.classList.toggle('open', open);
   main.classList.toggle('mopen', open);
+  document.documentElement.classList.toggle('mnu', open);
   plus.textContent = open ? '\u2212' : '+';
   plus.setAttribute('aria-expanded', open ? 'true' : 'false');
   plus.setAttribute('aria-label', open ? T().menuClose : T().menuOpen);
